@@ -62,6 +62,7 @@ Read **full touched files** (and direct callers/callees whenever a signature, re
 - **Correctness:** logic errors, off-by-ones, null/undefined paths, wrong boundary conditions, broken caller assumptions, type casts (`as`) hiding runtime mismatches, state/cache staleness.
 - **Concurrency & lifecycle:** race conditions, missing cleanup/abort on unmount or error, unhandled rejections, missing timeouts on external I/O, non-idempotent retries, and unexpected outbound wire changes (new global HTTP headers, auth, or payload fields sent to third-party APIs that strict receivers or WAFs may reject).
 - **Security:** auth/permission bypasses, injection vectors, SSRF/path traversal, secrets or PII leaked into logs/responses, unsafe deserialization.
+- **Test validity:** flag tautological or over-mocked boundary tests (unit tests that stub out the exact HTTP client, DB, queue, or service boundary they claim to prove, encoding the author's assumption instead of verifying real runtime or integration behavior).
 
 ### 2. Spec and intent *(when a spec, issue, or brief exists)*
 Compare what was asked against what was built, quoting the spec/issue/brief line:

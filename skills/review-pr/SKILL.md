@@ -195,7 +195,7 @@ End with a one-line `Highlight:` of anything notably well done (or "none").
 - **Security**: Injection vectors, auth bypasses, secret exposure, unsafe deserialization
 - **Convention violations**: Team rules from CLAUDE.md/AGENTS.md — these are real issues, not style preferences
 - **Reliability**: Resource leaks, missing cleanup, unhandled promise rejections, missing retry/timeout on external calls, and outbound wire-contract changes (new or altered HTTP headers, auth, query params, or payloads sent to third-party APIs that strict receivers or WAFs may reject - check whether a receiver might reject the change, not only whether it honors it; mocked HTTP tests asserting the new header prove intent, not external API compatibility)
-- **Quality**: Dead code introduced, confusing naming, missing validation at system boundaries
+- **Quality**: Dead code introduced, confusing naming, missing validation at system boundaries, and tautological or over-mocked tests (unit tests that mock the exact external API, DB, queue, or service boundary they claim to verify, asserting only the code's hardcoded assumption instead of real runtime or integration behavior)
 - **Over-engineering**: More machinery than the job needs. Look for abstractions, wrappers or factories with one caller, and options, flags or generic parameters that nothing varies. Look for defensive handling of states that can't occur, a new helper or layer next to an existing one that already does the job, and persistence, retries or recovery for cases the user can simply redo. Name the simpler version, what it drops, and why dropping it is safe.
 
 **What NOT to flag:**
