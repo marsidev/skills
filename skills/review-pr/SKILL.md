@@ -194,7 +194,7 @@ End with a one-line `Highlight:` of anything notably well done (or "none").
 - **Bugs**: Logic errors, off-by-one, null/undefined access, race conditions, incorrect types, missing error handling on boundaries
 - **Security**: Injection vectors, auth bypasses, secret exposure, unsafe deserialization
 - **Convention violations**: Team rules from CLAUDE.md/AGENTS.md — these are real issues, not style preferences
-- **Reliability**: Resource leaks, missing cleanup, unhandled promise rejections, missing retry/timeout on external calls
+- **Reliability**: Resource leaks, missing cleanup, unhandled promise rejections, missing retry/timeout on external calls, and outbound wire-contract changes (new or altered HTTP headers, auth, query params, or payloads sent to third-party APIs that strict receivers or WAFs may reject - check whether a receiver might reject the change, not only whether it honors it; mocked HTTP tests asserting the new header prove intent, not external API compatibility)
 - **Quality**: Dead code introduced, confusing naming, missing validation at system boundaries
 - **Over-engineering**: More machinery than the job needs. Look for abstractions, wrappers or factories with one caller, and options, flags or generic parameters that nothing varies. Look for defensive handling of states that can't occur, a new helper or layer next to an existing one that already does the job, and persistence, retries or recovery for cases the user can simply redo. Name the simpler version, what it drops, and why dropping it is safe.
 
@@ -260,7 +260,9 @@ the agents return, or as part of the inline review for a small PR.
 
 1. **Map asked to built.** For each deliverable from the issue, note whether the diff delivers
    it, misses it, or does something different. Then list what the diff adds that no deliverable
-   asked for.
+   asked for - pay special attention to unrequested wire-level side effects (such as injecting new
+   global outbound headers or changing defaults on untouched flows), especially when omitted from
+   the PR description.
 2. **Find the lean path.** Search the codebase for an existing flow, helper or extension point
    that already does most of the job; don't assume there is none. If the PR builds alongside it
    instead of extending it, that is the main finding.

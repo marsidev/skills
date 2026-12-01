@@ -4,7 +4,7 @@ description: "Fast pre-commit / pre-PR second look over recent changes covering 
 license: MIT
 metadata:
   author: marsidev
-  version: "2026.11.14"
+  version: "2026.12.01"
 ---
 
 # Polish changes
@@ -97,7 +97,7 @@ Record wall-clock time (per subagent in Wave 1 plus the Wave 2 edit pass, and su
 
 It asks two questions. What outside the code still describes, watches or depends on the old behaviour? And what new behaviour has nothing describing or watching it? On the fast path, check it inline; on the standard path, Subagent B (`reuse + gap scan`) runs the search in Wave 1 and returns the classified findings so the raw grep output stays out of your context.
 
-1. **List what other files could name.** Include routes and their parameters, response shapes, CLI commands and flags, env vars and config keys, exported functions and types, error codes and messages, log messages and their fields, and metric and event names. Include everything the change removed or renamed.
+1. **List what other files could name.** Include routes and their parameters, response shapes, outbound HTTP headers and external API wire contracts, CLI commands and flags, env vars and config keys, exported functions and types, error codes and messages, log messages and their fields, and metric and event names. Include everything the change removed or renamed.
 2. **Read the project's rules on what changes together.** Look in AGENTS.md, CLAUDE.md, CONTRIBUTING and the PR template (for example "update the README and the knowledge base in the same change"). Note any docs check they name.
 3. **Search for the exact strings from step 1, not the topic,** in:
    - **Docs:** READMEs, sub-area agent docs, knowledge bases, API descriptions (OpenAPI specs, route descriptions), docs sites, changelogs, runbooks.

@@ -4,7 +4,7 @@ description: "Review local code changes (uncommitted/staged working tree, a comm
 license: MIT
 metadata:
   author: marsidev
-  version: "2026.11.14"
+  version: "2026.12.01"
 ---
 
 # Code Review (Local Changes)
@@ -45,7 +45,7 @@ Count **substantive source files** in the diff — exclude locale/i18n JSONs, sn
 - **Medium diff** (4–14 substantive source files, unless `deep`): spawn **1 read-only subagent** via the current harness's delegation tool covering Bugs, Security, Spec, and Repo Rules in one pass (avoiding paying twice to read the same files across two subagents).
 - **Large diff** (15+ substantive source files, unless `deep`): spawn **at most 2 parallel read-only subagents**:
   1. **Bugs, Security & Reliability agent** — Lens 1 + Step 4 validation rules.
-  2. **Spec & Standards agent** — Lenses 2 & 3; run it on the session model (Hydrogen (High) on Antigravity), or a lighter tier only when the whole diff is mechanical, and never Carbon unless the invocation says so *(skip this agent if neither a spec nor repo rules exist)*.
+  2. **Spec & Standards agent:** Lenses 2 & 3; run it on the session model, or a lighter tier only when the whole diff is mechanical *(skip this agent if neither a spec nor repo rules exist)*.
 - **`deep` mode** (when the user explicitly passes `deep` for a risky refactor, concurrency change, or release): group tightly-coupled files (a module + its tests + direct callers) into **up to 6 parallel read-only subagents**, and check `git log -S` / `git blame` on subtle invariants the diff alters.
 
 **Strict 2-batch read budget (target ≤ 4 tool turns per reviewer):**
@@ -60,7 +60,7 @@ Subagents only read and report; they never edit files. Give every subagent a sel
 ### 1. Bugs, security, and reliability *(primary)*
 Read **full touched files** (and direct callers/callees whenever a signature, return value, error path, or state shape changed) — never judge diff hunks in isolation:
 - **Correctness:** logic errors, off-by-ones, null/undefined paths, wrong boundary conditions, broken caller assumptions, type casts (`as`) hiding runtime mismatches, state/cache staleness.
-- **Concurrency & lifecycle:** race conditions, missing cleanup/abort on unmount or error, unhandled rejections, missing timeouts on external I/O, non-idempotent retries.
+- **Concurrency & lifecycle:** race conditions, missing cleanup/abort on unmount or error, unhandled rejections, missing timeouts on external I/O, non-idempotent retries, and unexpected outbound wire changes (new global HTTP headers, auth, or payload fields sent to third-party APIs that strict receivers or WAFs may reject).
 - **Security:** auth/permission bypasses, injection vectors, SSRF/path traversal, secrets or PII leaked into logs/responses, unsafe deserialization.
 
 ### 2. Spec and intent *(when a spec, issue, or brief exists)*
@@ -77,7 +77,7 @@ Compare what was asked against what was built, quoting the spec/issue/brief line
 
 Before keeping any finding, verify it against the real code:
 
-- **Trace the trigger statically:** name the concrete input, state, or call sequence that hits the bug, and confirm no guard, caller invariant, or framework guarantee already makes it impossible.
+- **Trace the trigger statically:** name the concrete input, state, or call sequence that hits the bug, and confirm no guard, caller invariant, or framework guarantee already makes it impossible. For outbound third-party HTTP changes, mocked HTTP tests asserting an added header or field do not prove external API compatibility; verify against documented receiver contracts or flag the unverified blast radius.
 - **No speculative REPL or runtime experiments:** never run `node -e`, `python -c`, `jsc`, or scratch scripts to probe theoretical engine edge cases (such as year-9999 date parsing quirks across JS engines). Prove triggers from the code and realistic caller inputs; if a candidate requires contrived engine trivia or out-of-band inputs, drop it immediately.
 - **Drop noise:** discard pre-existing issues untouched by the diff, issues a linter or `tsc` already catches, style preferences without a quoted repo rule, silenced lint pragmas, hypothetical future requirements, and trade-offs the user already approved.
 - If you cannot prove a candidate bug from the code, drop it.
