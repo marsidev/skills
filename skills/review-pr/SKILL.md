@@ -212,7 +212,7 @@ End with a one-line `Highlight:` of anything notably well done (or "none").
 
 | Tier | Label | Meaning |
 |------|-------|---------|
-| Blocking | `Blocking` | Must fix before merge. Bugs, security holes, data loss risks, broken builds. Must state the trigger, how many independent faults it requires, and that production reaches the path. Two or more simultaneous independent faults, dev/local-only code, test-only helpers, and minor wording are never `Blocking` (rate as `Nitpick` or drop). |
+| Blocking | `Blocking` | Must fix before merge. Bugs, security holes, data loss risks, broken builds. Must state the trigger, how many independent faults it requires, and that production reaches the path. Two or more simultaneous independent faults (unless they cause security/cross-tenant exposure or silent data loss/corruption), dev/local-only code, test-only helpers, and minor wording are never `Blocking` (rate as `Nitpick` or drop). |
 | Should-Fix | `Should-Fix` | Strong recommendation. Reliability, quality, or convention issues that will cause problems. |
 | Nitpick | `Nitpick` | Minor improvements. Nice to have, fine to ignore. |
 
