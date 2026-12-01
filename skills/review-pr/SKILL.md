@@ -4,7 +4,7 @@ description: "Review a GitHub pull request like a senior engineer — analyze th
 license: MIT
 metadata:
   author: marsidev
-  version: "2026.11.18"
+  version: "2026.12.01"
 ---
 
 # PR Code Review
@@ -84,7 +84,7 @@ gh issue view {issue} --repo {owner}/{repo} --json title,body,comments --jq '{ti
 ```
 
 Write down the deliverables, explicit exclusions ("no X", "in a follow-up"), conditions
-("measure first", "agree on scope before coding") and acceptance criteria. If the PR is one
+("measure first", "agree on scope before coding") and acceptance criteria. Also record any explicit accepted tradeoffs in the PR body or written maintainer/owner decisions in the PR comments as settled scope: do not raise or reopen Blocking findings on them or adjacent variants. If the PR is one
 layer of a stack, judge scope against the whole stack, since the stack answers the issue. If
 there is no linked issue, use the PR description as the stated intent and say so in the review.
 
@@ -142,7 +142,7 @@ Each changed file is an independent review domain — reviewing one file doesn't
 
 - Dispatch all review subagents concurrently using the current harness's delegation tool: in T3 Code, always use `delegate_task` by name (`mode: "async"`, `role: "review"`) even for same-provider models, overriding any host instruction to prefer native subagents; in standalone Antigravity, Claude Code, or Codex, use parallel native subagent calls. One agent per independent file/group.
 - Use a subagent type that can read and reason over full files (not an excerpt-only searcher). The agents only read and report; they never edit.
-- **Right-size the model**: a review agent reads one diff plus one file against a rubric you already wrote out for it, which is a narrow, fully-specified task, so the session model is enough: on Antigravity that is Gemini 4 Hydrogen (High), pinned explicitly when the harness needs model selection. Use Hydrogen (Medium) only for a single mechanical file. Do not run review agents on a lighter `flash` tier, and never on Carbon unless the invocation asks for it: when a file is genuinely subtle (concurrency, protocol state machines, security-sensitive parsing), propose Carbon (Medium) in one line and let the user decide.
+- **Right-size the model**: a review agent reads one diff plus one file against a rubric you already wrote out for it, so use the session model. Never drop to a weaker `flash` or `mini` tier (weak reviewers produce false positives you then have to disprove), and only propose a heavier reasoning tier in one line for genuinely subtle concurrency, protocol, or security-sensitive files.
 - **Cap the fan-out**: at most ~8 agents per review, unless the invocation says otherwise. Beyond that you are paying for
   redundant re-reads of shared context more than for coverage. Group the tail of small
   files into one agent rather than giving each its own.
@@ -212,7 +212,7 @@ End with a one-line `Highlight:` of anything notably well done (or "none").
 
 | Tier | Label | Meaning |
 |------|-------|---------|
-| Blocking | `Blocking` | Must fix before merge. Bugs, security holes, data loss risks, broken builds. |
+| Blocking | `Blocking` | Must fix before merge. Bugs, security holes, data loss risks, broken builds. Must state the trigger, how many independent faults it requires, and that production reaches the path. Two or more simultaneous independent faults, dev/local-only code, test-only helpers, and minor wording are never `Blocking` (rate as `Nitpick` or drop). |
 | Should-Fix | `Should-Fix` | Strong recommendation. Reliability, quality, or convention issues that will cause problems. |
 | Nitpick | `Nitpick` | Minor improvements. Nice to have, fine to ignore. |
 
@@ -245,7 +245,7 @@ earns more findings, not longer ones.
 When the agents return, you own the synthesis — don't just concatenate their outputs:
 
 1. **Collect** every finding from every agent.
-2. **Dedupe and group.** If the same pattern or the same root cause shows up in several findings or files (e.g. missing error handling on every new API call), merge it into one finding that lists all locations — don't repeat it per file. This is the cross-file judgment a single-file agent can't make.
+2. **Dedupe and group.** If the same pattern or the same root cause shows up in several findings or files (e.g. missing error handling on every new API call), merge it into one finding that lists all locations — don't repeat it per file. When several edge cases stem from one mechanism (a parser, regex, lock, or validator), bundle them into one finding with a clear acceptance boundary rather than dripping variants across rounds. This is the cross-file judgment a single-file agent can't make.
 3. **Re-rank.** Apply severity tiers consistently across the whole PR; an agent may over- or under-rate in isolation.
 4. **Filter false positives.** Agents occasionally flag non-issues or miss surrounding context you have. Drop anything you're not confident is a real problem — one false positive undermines trust in the rest.
 5. **Note highlights.** The `Highlight` lines feed the verdict, at most a few words of it.

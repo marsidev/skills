@@ -64,7 +64,9 @@ fixes are a sign that the design is too complex, and one more fix won't change t
 
 ## The delta
 
-Review what changed since `{prevSha}`, limited to the PR's own files:
+First check whether the new commits are only a rebase or stack restack with no effective patch change (compare `git range-diff <old-base>..<prevSha> <new-base>..<headRefOid>`, or diff the PR's current `base..head` patch against the reviewed patch). If the effective patch is unchanged and no earlier findings are open, skip dispatching per-file agents and report a pure rebase/restack (checking only whether updated base-branch contracts break this PR). Also treat any written maintainer/owner decision or accepted tradeoff added in PR comments since `{submitted_at}` as settled scope and do not reopen Blocking findings on it.
+
+Otherwise review what changed since `{prevSha}`, limited to the PR's own files:
 
 ```bash
 git fetch origin {prevSha}
