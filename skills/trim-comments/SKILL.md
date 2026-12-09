@@ -1,10 +1,10 @@
 ---
 name: trim-comments
-description: "Audit the comments and JSDoc that a change added or modified, cut the ones that are obvious or redundant, and shorten the ones that are too long - while keeping the comments that genuinely earn their length. Use when the user asks, in any language, to trim, prune, clean up, reduce, or review comments/JSDoc/docblocks on a diff, branch, PR, or file; asks whether comments a change added are obvious, redundant, or too verbose; or says /trim-comments."
+description: "Audit the comments and JSDoc that a change added or modified, cut the ones that are obvious or redundant, and shorten the ones that are too long - while keeping the comments that genuinely earn their length. Use when the user asks, in any language, to trim, prune, clean up, reduce, or review comments/JSDoc/docblocks on a local diff, branch, commit, or file; asks whether comments a change added are obvious, redundant, or too verbose; or says /trim-comments."
 license: MIT
 metadata:
   author: marsidev
-  version: "2026.11.14"
+  version: "2026.12.09"
 ---
 
 # Trim Comments
@@ -19,8 +19,8 @@ real information.
 ```
 /trim-comments                  # comments touched by the current change (default)
 /trim-comments --branch         # whole branch vs its base, not just the working tree
+/trim-comments <ref>            # comments touched since <ref> (e.g. main, HEAD~2)
 /trim-comments <path>           # limit to a file or directory
-/trim-comments <PR#>            # comments touched by a GitHub PR
 /trim-comments --all <path>     # every comment in scope, not just changed ones
 /trim-comments --dry-run        # report the verdicts, apply nothing
 ```
@@ -30,7 +30,7 @@ real information.
 Default scope is the change under discussion, not the whole repo.
 
 1. **Caller brief wins.** When invoked from `polish-changes` (or with an explicit `git diff <base-ref>` scope), use that scope directly, never re-read files already in your session context, and skip the standalone `mktemp` snapshot and linter/typecheck steps when `polish-changes` verifies everything once at the end.
-2. If the user named a path, branch, or PR, use that.
+2. If the user named a local path, ref, or branch, use that.
 3. Otherwise: if the working tree has changes (`git status --porcelain`), scope is
    staged + unstaged. If it is clean, scope is the branch: `git diff $(git merge-base HEAD
    <default-branch>)...HEAD`.

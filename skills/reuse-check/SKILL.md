@@ -4,7 +4,7 @@ description: "Check whether a change re-implements helpers the codebase already 
 license: MIT
 metadata:
   author: marsidev
-  version: "2026.11.14"
+  version: "2026.12.09"
 ---
 
 # Reuse Check
@@ -19,15 +19,15 @@ them where that is safe.
 
 ```
 /reuse-check                 # the current change: branch diff plus uncommitted work (default)
+/reuse-check <ref>           # local changes since <ref> (e.g. main, HEAD~2, a commit SHA)
 /reuse-check <path>          # limit to a file or directory
-/reuse-check <PR#>           # a GitHub PR's diff
 /reuse-check --dry-run       # report only, change nothing
 ```
 
 ## Step 1 - Resolve scope
 
 1. **Caller brief wins.** When invoked from `polish-changes` (or with an explicit `git diff <base-ref>` scope), use that scope directly and skip standalone test/lint runs at the end when told verification is deferred.
-2. Otherwise, use the path or PR the user named, or take `git diff <default-branch>...HEAD` plus `git diff HEAD` for uncommitted work (including untracked new files).
+2. Otherwise, use the local ref or path the user named, or take `git diff <default-branch>...HEAD` plus `git diff HEAD` for uncommitted work (including untracked new files).
 3. Never widen the scope. A duplicate outside the change is a follow-up, not part of this job.
 4. Never re-read files already in your current session context; batch any unseen file reads in parallel.
 

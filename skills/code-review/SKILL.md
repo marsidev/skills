@@ -4,7 +4,7 @@ description: "Review local code changes (uncommitted/staged working tree, a comm
 license: MIT
 metadata:
   author: marsidev
-  version: "2026.12.01"
+  version: "2026.12.09"
 ---
 
 # Code Review (Local Changes)
@@ -32,7 +32,7 @@ For an open GitHub PR (fetching PR threads, checking prior reviews, or posting i
    - If the working tree is clean, use `git diff $(git merge-base HEAD <default-branch>)` (falling back to `git diff HEAD~1` when on the default branch itself).
    - Skip generated/vendored files (`dist/`, `build/`, `*.gen.*`, lockfiles, `node_modules/`). If the diff is empty, say so and stop.
 3. **Locate the spec or intent (never block if absent):**
-   - Check in order: caller brief or current conversation → a plan/spec file in `.local/`, `docs/`, or `specs/` matching the branch or issue → an issue reference (`#123`) in the branch name or `git log` commit messages (fetch via `gh issue view <n> --comments` when available and fast) → commit messages.
+   - Check local sources only, in order: caller brief or current conversation -> a plan/spec file in `.local/`, `docs/`, or `specs/` matching the branch or issue -> local `git log` commit messages. Do not fetch remote GitHub issues or PR threads automatically (if the user wants an external issue checked, use the text they provide).
    - If none exists, note `Spec: none found` and skip spec checks without stopping to ask.
 4. **Collect documented repo standards:**
    - Read root `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODING_STANDARDS.md`, plus any scoped `AGENTS.md`/`CLAUDE.md` in parent directories of touched files.
